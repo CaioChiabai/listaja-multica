@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# ListaJá — TODO List Simples
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicação web de lista de tarefas construída com **React + Vite + TypeScript**.
 
-Currently, two official plugins are available:
+## Funcionalidades
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Adicionar novas tarefas digitando um título e confirmando
+- Marcar tarefas como concluídas (checkbox)
+- Excluir tarefas concluídas ou indesejadas
+- Tarefas persistidas no `localStorage` (sobrevivem ao recarregar a página)
+- Validação: rejeita títulos vazios com mensagem de erro
 
-## React Compiler
+## Cenários Gherkin
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Cenário 1 — adicionar tarefa válida
+Dado que a lista está vazia
+Quando eu digito "Estudar Multica" e confirmo
+Então a lista mostra "Estudar Multica" como pendente
 
-## Expanding the Oxlint configuration
+### Cenário 2 — recusar título vazio
+Dado que o campo está vazio
+Quando eu confirmo
+Então nenhuma tarefa é criada e aparece uma mensagem de erro
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+### Cenário 3 — manter as tarefas ao recarregar
+Dado que existe a tarefa "Estudar Multica"
+Quando eu recarrego a página
+Então a tarefa continua na lista
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Como rodar localmente
+
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Stack
+
+- React 19
+- Vite 8
+- TypeScript 7
+- localStorage para persistência
