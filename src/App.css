@@ -100,6 +100,28 @@
   opacity: 0.5;
 }
 
+.todo-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.edit-btn {
+  background: transparent;
+  border: none;
+  color: #666;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.2s, background 0.2s;
+}
+
+.edit-btn:hover {
+  color: var(--accent, #aa3bff);
+  background: var(--accent-bg, rgba(170, 59, 255, 0.1));
+}
+
 .delete-btn {
   background: transparent;
   border: none;
@@ -113,6 +135,61 @@
 
 .delete-btn:hover {
   color: #e53e3e;
+}
+
+/* Edit mode */
+
+.edit-row {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  width: 100%;
+}
+
+.edit-row input {
+  flex: 1;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--accent, #aa3bff);
+  border-radius: 4px;
+  font-size: 0.95rem;
+  outline: none;
+  background: var(--bg, #fff);
+  color: var(--text, #555);
+  font-family: inherit;
+}
+
+.save-btn {
+  background: var(--accent, #aa3bff);
+  color: #fff;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  transition: opacity 0.2s;
+}
+
+.save-btn:hover {
+  opacity: 0.85;
+}
+
+.cancel-btn {
+  background: transparent;
+  border: none;
+  color: #999;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.cancel-btn:hover {
+  color: #e53e3e;
+}
+
+.todo-item.editing {
+  box-shadow: 0 0 0 2px var(--accent-border, rgba(170, 59, 255, 0.5));
 }
 
 .empty-state {

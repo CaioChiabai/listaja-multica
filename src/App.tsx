@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 
 interface Todo {
   id: number
@@ -26,6 +26,18 @@ export default function App() {
   const [todos, setTodos] = useState<Todo[]>(loadTodos)
   const [input, setInput] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Editing state
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editText, setEditText] = useState('')
+  const editInputRef = useRef<HTMLInputElement>(null)
+
+  // Focus edit input when entering edit mode
+  useEffect(() => {
+    if (editingId !== null && editInputRef.current) {
+      editInputRef.current.focus()
+      editInputRef.current.select()
+    }
+  }, [editingId])
 
   const addTodo = useCallback(() => {
     const trimmed = input.trim()
@@ -59,6 +71,45 @@ export default function App() {
     },
     [],
   )
+
+  const startEditing = useCallback((todo: Todo) => {
+    setEditingId(todo.id)
+    setEditText(todo.text)
+  }, [])
+
+  const cancelEditing = useCallback(() => {
+    setEditingId(null)
+    setEditText('')
+  }, [])
+
+  const saveEdit = useCallback(() => {
+    const trimmed = editText.trim()
+    if (!trimmed) {
+      setError('O título não pode ficar vazio.')
+      return
+    }
+    if (editingId !== null) {
+      setTodos((prev) => {
+        const updated = prev.map((t) =>
+          t.id === editingId ? { ...t, text: trimmed } : t,
+        )
+        saveTodos(updated)
+        return updated
+      })
+    }
+    setEditingId(null)
+    setEditText('')
+    setError(null)
+  }, [editingId, editText])
+
+  const handleEditKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      saveEdit()
+    } else if (e.key === 'Escape') {
+      cancelEditing()
+    }
+  }
 
   const deleteTodo = useCallback(
     (id: number) => {
@@ -102,25 +153,71 @@ export default function App() {
       {error && <p className="error-message">{error}</p>}
 
       <ul className="todo-list">
-        {todos.map((todo) => (
-          <li key={todo.id} className={`todo-item ${todo.completed ? 'done' : ''}`}>
-            <label>
-              <input
-                type="checkbox"
-                checked={todo.completed}
-                onChange={() => toggleTodo(todo.id)}
-              />
-              <span className="todo-text">{todo.text}</span>
-            </label>
-            <button
-              className="delete-btn"
-              onClick={() => deleteTodo(todo.id)}
-              aria-label="Excluir tarefa"
+        {todos.map((todo) => {
+          const isEditing = editingId === todo.id
+          return (
+            <li
+              key={todo.id}
+              className={`todo-item ${isEditing ? 'editing' : ''} ${todo.completed ? 'done' : ''}`}
             >
-              ✕
-            </button>
-          </li>
-        ))}
+              {!isEditing ? (
+                <>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={todo.completed}
+                      onChange={() => toggleTodo(todo.id)}
+                    />
+                    <span className="todo-text">{todo.text}</span>
+                  </label>
+                  <div className="todo-actions">
+                    <button
+                      className="edit-btn"
+                      onClick={() => startEditing(todo)}
+                      aria-label="Editar tarefa"
+                      title="Editar"
+                    >
+                      ✎
+                    </button>
+                    <button
+                      className="delete-btn"
+                      onClick={() => deleteTodo(todo.id)}
+                      aria-label="Excluir tarefa"
+                      title="Excluir"
+                    >
+                      🗑
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="edit-row">
+                  <input
+                    ref={editInputRef}
+                    type="text"
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value)}
+                    onKeyDown={handleEditKeyDown}
+                    onBlur={saveEdit}
+                  />
+                  <button
+                    className="save-btn"
+                    onClick={saveEdit}
+                    aria-label="Salvar edição"
+                  >
+                    ✓
+                  </button>
+                  <button
+                    className="cancel-btn"
+                    onClick={cancelEditing}
+                    aria-label="Cancelar edição"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+            </li>
+          )
+        })}
       </ul>
 
       {todos.length === 0 && (
