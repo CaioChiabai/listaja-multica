@@ -1,0 +1,123 @@
+/* ListaJá */
+
+.lista-ja {
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+.lista-ja h1 {
+  font-size: 1.75rem;
+  color: var(--text-h, #333);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.add-form input {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.add-form input:focus {
+  border-color: var(--accent, #aa3bff);
+}
+
+.add-form button {
+  padding: 0.6rem 1.2rem;
+  background: var(--accent, #aa3bff);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.add-form button:hover {
+  opacity: 0.85;
+}
+
+.error-message {
+  color: #e53e3e;
+  font-size: 0.85rem;
+  margin: -0.5rem 0 0.8rem;
+  padding-left: 0.2rem;
+}
+
+.todo-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border, #eee);
+  transition: background 0.2s;
+}
+
+.todo-item:last-child {
+  border-bottom: none;
+}
+
+.todo-item label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  flex: 1;
+}
+
+.todo-item input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent, #aa3bff);
+  cursor: pointer;
+}
+
+.todo-text {
+  font-size: 0.95rem;
+  color: var(--text, #555);
+}
+
+.todo-item.done .todo-text {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.delete-btn {
+  background: transparent;
+  border: none;
+  color: #999;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.delete-btn:hover {
+  color: #e53e3e;
+}
+
+.empty-state {
+  text-align: center;
+  color: #aaa;
+  font-style: italic;
+  margin-top: 1rem;
+}

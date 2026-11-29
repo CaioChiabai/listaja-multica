@@ -1,0 +1,4 @@
+# Multica runtime files (keep in workdir, do not track)
+.multica/
+.opencode/
+AGENTS.md
