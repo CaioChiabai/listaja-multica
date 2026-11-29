@@ -1,17 +1,45 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 
+type Priority = 'high' | 'medium' | 'low' | ''
+
 interface Todo {
   id: number
   text: string
   completed: boolean
+  priority: Priority
 }
 
 const STORAGE_KEY = 'listaja-todos'
 
+const PRIORITY_LABELS: Record<Priority, string> = {
+  high: 'Alta',
+  medium: 'Média',
+  low: 'Baixa',
+  '': 'Sem prioridade',
+}
+
+const PRIORITY_COLORS: Record<Priority, string> = {
+  high: '#e53e3e',
+  medium: '#dd6b20',
+  low: '#38a169',
+  '': 'transparent',
+}
+
+const PRIORITY_ORDER: Record<Priority, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+  '': 3,
+}
+
 function loadTodos(): Todo[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) {
+      const todos = JSON.parse(raw) as Todo[]
+      // Migrate existing todos without priority
+      return todos.map((t) => ({ ...t, priority: t.priority || '' }))
+    }
   } catch {
     /* ignore */
   }
@@ -25,6 +53,7 @@ function saveTodos(todos: Todo[]) {
 export default function App() {
   const [todos, setTodos] = useState<Todo[]>(loadTodos)
   const [input, setInput] = useState('')
+  const [priority, setPriority] = useState<Priority>('')
   const [error, setError] = useState<string | null>(null)
   // Editing state
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -39,6 +68,13 @@ export default function App() {
     }
   }, [editingId])
 
+  // Sort todos by priority, then by original order (id)
+  const sortedTodos = [...todos].sort((a, b) => {
+    const prioDiff = PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
+    if (prioDiff !== 0) return prioDiff
+    return a.id - b.id
+  })
+
   const addTodo = useCallback(() => {
     const trimmed = input.trim()
     if (!trimmed) {
@@ -49,6 +85,7 @@ export default function App() {
       id: Date.now(),
       text: trimmed,
       completed: false,
+      priority,
     }
     setTodos((prev) => {
       const updated = [...prev, next]
@@ -56,14 +93,28 @@ export default function App() {
       return updated
     })
     setInput('')
+    setPriority('')
     setError(null)
-  }, [input])
+  }, [input, priority])
 
   const toggleTodo = useCallback(
     (id: number) => {
       setTodos((prev) => {
         const updated = prev.map((t) =>
           t.id === id ? { ...t, completed: !t.completed } : t,
+        )
+        saveTodos(updated)
+        return updated
+      })
+    },
+    [],
+  )
+
+  const updatePriority = useCallback(
+    (id: number, newPriority: Priority) => {
+      setTodos((prev) => {
+        const updated = prev.map((t) =>
+          t.id === id ? { ...t, priority: newPriority } : t,
         )
         saveTodos(updated)
         return updated
@@ -147,18 +198,32 @@ export default function App() {
           placeholder="O que precisa ser feito?"
           onKeyDown={handleKeyDown}
         />
+        <select
+          value={priority}
+          onChange={(e) => setPriority(e.target.value as Priority)}
+          className="priority-select"
+          aria-label="Prioridade"
+        >
+          <option value="">Sem prioridade</option>
+          <option value="high">Alta</option>
+          <option value="medium">Média</option>
+          <option value="low">Baixa</option>
+        </select>
         <button type="submit">Adicionar</button>
       </form>
 
       {error && <p className="error-message">{error}</p>}
 
       <ul className="todo-list">
-        {todos.map((todo) => {
+        {sortedTodos.map((todo) => {
           const isEditing = editingId === todo.id
+          const prioColor = PRIORITY_COLORS[todo.priority]
+          const prioLabel = PRIORITY_LABELS[todo.priority]
           return (
             <li
               key={todo.id}
-              className={`todo-item ${isEditing ? 'editing' : ''} ${todo.completed ? 'done' : ''}`}
+              className={`todo-item ${isEditing ? 'editing' : ''} ${todo.completed ? 'done' : ''} priority-${todo.priority}`}
+              style={{ borderLeft: `4px solid ${prioColor}` }}
             >
               {!isEditing ? (
                 <>
@@ -170,7 +235,32 @@ export default function App() {
                     />
                     <span className="todo-text">{todo.text}</span>
                   </label>
+                  <div className="todo-meta">
+                    {todo.priority && (
+                      <span
+                        className="priority-badge"
+                        style={{ color: prioColor }}
+                        title={`Prioridade: ${prioLabel}`}
+                      >
+                        {prioLabel}
+                      </span>
+                    )}
+                  </div>
                   <div className="todo-actions">
+                    <select
+                      value={todo.priority}
+                      onChange={(e) =>
+                        updatePriority(todo.id, e.target.value as Priority)
+                      }
+                      className="inline-priority"
+                      aria-label="Alterar prioridade"
+                      title="Alterar prioridade"
+                    >
+                      <option value="">Limpar</option>
+                      <option value="high">Alta</option>
+                      <option value="medium">Média</option>
+                      <option value="low">Baixa</option>
+                    </select>
                     <button
                       className="edit-btn"
                       onClick={() => startEditing(todo)}

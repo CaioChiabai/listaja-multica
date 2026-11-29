@@ -34,6 +34,21 @@
   border-color: var(--accent, #aa3bff);
 }
 
+.add-form select.priority-select {
+  padding: 0.6rem 0.5rem;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+  min-width: 90px;
+}
+
+.add-form select.priority-select:focus {
+  border-color: var(--accent, #aa3bff);
+}
+
 .add-form button {
   padding: 0.6rem 1.2rem;
   background: var(--accent, #aa3bff);
@@ -100,10 +115,38 @@
   opacity: 0.5;
 }
 
+.todo-meta {
+  display: flex;
+  align-items: center;
+  margin-right: 0.5rem;
+}
+
+.priority-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
 .todo-actions {
   display: flex;
   gap: 0.25rem;
   align-items: center;
+}
+
+.inline-priority {
+  padding: 0.15rem 0.3rem;
+  border: 1px solid var(--border, #ddd);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  outline: none;
+  background: #fff;
+  cursor: pointer;
+}
+
+.inline-priority:focus {
+  border-color: var(--accent, #aa3bff);
 }
 
 .edit-btn {
